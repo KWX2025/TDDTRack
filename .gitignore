@@ -1,0 +1,35 @@
+# Python and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# IDE and machine-specific paths
+.idea/
+.vscode/
+lib/train/admin/local.py
+lib/test/evaluation/local.py
+
+# Datasets, pretrained weights, checkpoints and experiment outputs
+/data/
+/pretrained/
+/pretrained_networks/
+/output/
+/output_*/
+/checkpoints/
+/tensorboard/
+/RGBT_workspace/results*/
+*.pth
+*.pth.tar
+*.pt
+*.ckpt
+*.log
+
+# Local installers and dependency source bundles
+*.run
+/mamba_install/
+
+# OS metadata
+.DS_Store
+Thumbs.db
