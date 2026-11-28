@@ -1,70 +1,57 @@
-# TDDTrack
+\# TDDTrack
 
 **Temporal Dual-Memory Disambiguation for RGB-T Tracking**
 
-**中文名称：面向 RGB-T 跟踪的时序双记忆消歧。**
+---
 
-TDDTrack is an RGB-T object tracker built on CADTrack. It combines target and
-distractor memories with modality interference priors and temporal modality
-reliability estimation to guide cross-modal feature fusion and reduce target
-ambiguity.
+## Introduction
 
-TDDTrack 在 CADTrack 基础上，结合目标/干扰双记忆、模态干扰先验与时序模态可靠性评估，
-引导跨模态特征融合，缓解相似干扰物引起的目标歧义。
+TDDTrack is an RGB-T object tracking framework designed to alleviate target ambiguity and improve tracking robustness in challenging scenarios through temporal dual-memory disambiguation and modality reliability-aware fusion.
 
-The name combines **T**emporal, **D**ual-Memory, **D**isambiguation, and **Track**ing.
+The proposed framework incorporates target and distractor memories, modality interference priors, and temporal modality reliability estimation to guide cross-modal feature fusion and suppress interference from similar distractors.
+
+TDDTrack reuses the engineering infrastructure of [CADTrack](https://github.com/IdolLab/CADTrack), including its training, evaluation, and data processing pipelines. However, the proposed methodological components are independently designed, and the novel modules introduced in CADTrack are not incorporated into TDDTrack.
 
 ## Method
 
-- **Dual memory:** positive target memory enhances target features; negative
-  distractor memory provides counter-evidence for feature refinement and response
-  suppression.
-- **Modality interference priors:** template/search feature similarity and
-  competing responses estimate ambiguity and interference in RGB and thermal
-  branches.
-- **Temporal modality reliability:** frame quality, moving averages, quality
-  trends, and persistent low-quality observations provide auxiliary reliability
-  signals for fusion gates.
-- **Target-aware fusion:** shared and difference residuals use target evidence,
-  interference priors, and temporal quality to regulate cross-modal fusion.
+TDDTrack consists of the following key components:
 
-The primary implementation is
-[`lib/models/tddtrack/tddtrack.py`](lib/models/tddtrack/tddtrack.py).
-Benchmark scores and TDDTrack checkpoints should be added after validation.
-The CADTrack paper, figures, authors, and published results describe the upstream
-method and are not presented as TDDTrack results.
+- **Temporal Dual-Memory Disambiguation:** Maintains positive target memory and negative distractor memory to enhance target representations, suppress interference, and alleviate target ambiguity.
 
-## Project naming
+- **Modality Interference Priors:** Estimates modality-specific ambiguity and interference through template-search feature similarity and competing responses in RGB and thermal branches.
 
-| Item | Name |
-| --- | --- |
-| Git repository | `TDDTrack` |
-| Model / tracker class | `TDDTrack` |
-| Model builder | `build_tddtrack` |
-| Training actor | `TDDTRACKActor` |
-| Script / configuration identifier | `tddtrack` |
-| Configuration file | `experiments/tddtrack/tddtrack.yaml` |
-| Installation script | `install_tddtrack.sh` |
-| New training checkpoints | `TDDTrack_epXXXX.pth.tar` |
+- **Temporal Modality Reliability Estimation:** Exploits frame-level quality, historical quality statistics, temporal quality trends, and persistent degradation cues to estimate dynamic modality reliability.
 
-Suggested GitHub description:
+- **Target-Aware Cross-Modal Fusion:** Integrates target evidence, interference priors, and temporal modality reliability to adaptively regulate cross-modal feature fusion.
 
-> RGB-T object tracking with temporal dual-memory disambiguation and modality reliability estimation.
+The main implementation is available in:
+
+[`lib/models/tddtrack/tddtrack.py`](lib/models/tddtrack/tddtrack.py)
+
+## News
+
+- The TDDTrack codebase is available.
+- Trained models and benchmark results will be released after validation.
 
 ## Installation
 
-The installation script retains the dependency versions inherited from the
-existing project. Prepare a compatible CUDA environment, then run:
+### 1. Clone the repository
 
 ```bash
-cd /path/to/TDDTrack
+git clone https://github.com/KWX2025/TDDTRack.git
+cd TDDTRack
+```
+
+### 2. Create a conda environment
+
+```bash
 conda create -n tddtrack python=3.10
 conda activate tddtrack
 ```
 
-Download the upstream
-[Mamba installation bundle](https://pan.baidu.com/s/1Uy1cICsuEKUgv5eMODn5Aw?pwd=a4ja)
-and extract its source directories into:
+### 3. Prepare Mamba dependencies
+
+Download the [Mamba installation bundle](https://pan.baidu.com/s/1Uy1cICsuEKUgv5eMODn5Aw?pwd=a4ja) and extract the source directories into:
 
 ```text
 mamba_install/
@@ -73,19 +60,32 @@ mamba_install/
 └── selective_scan/
 ```
 
-The script includes `apt-get install libturbojpeg`; install that system package
-with the required system permissions before running the remaining installation
-steps if necessary.
+Install the required dependencies:
 
 ```bash
 bash install_tddtrack.sh
 ```
 
-## Data and local paths
+If necessary, install the system dependency manually:
 
-Place datasets under `data/`, or configure their actual locations in the local
-settings. The existing evaluation runner supports GTOT, RGBT210, RGBT234,
-LasHeR, VTUAVST, and VTUAVLT.
+```bash
+sudo apt-get install libturbojpeg
+```
+
+Please ensure that your CUDA environment is compatible with the required PyTorch and Mamba versions.
+
+## Data Preparation
+
+The evaluation framework supports the following RGB-T tracking benchmarks:
+
+- GTOT
+- RGBT210
+- RGBT234
+- LasHeR
+- VTUAV-ST
+- VTUAV-LT
+
+Download the corresponding datasets and organize them as follows:
 
 ```text
 data/
@@ -98,79 +98,128 @@ data/
 └── VTUAV/
 ```
 
-Generate machine-specific training and evaluation settings:
+Generate the local environment settings:
 
 ```bash
-python tracking/create_default_local_file.py --workspace_dir . --data_dir ./data --save_dir ./output
+python tracking/create_default_local_file.py \
+    --workspace_dir . \
+    --data_dir ./data \
+    --save_dir ./output
 ```
 
-Review `lib/train/admin/local.py` and `lib/test/evaluation/local.py` for your
-dataset layout. The RGBT evaluation runner also has dataset paths in
-`RGBT_workspace/test_rgbt_mgpus.py`; set these before evaluation.
+Configure the dataset paths according to your local environment in the following files:
+
+```text
+lib/train/admin/local.py
+lib/test/evaluation/local.py
+RGBT_workspace/test_rgbt_mgpus.py
+```
+
+## Pretrained Models
+
+Download the pretrained backbone weights from the [pretraining download link](https://pan.baidu.com/s/15GjTLQboXcfJaTD5sLLRDQ?pwd=hmaa).
+
+Place the corresponding pretrained weights in:
+
+```text
+pretrained/
+└── DropTrack_k700_800E_alldata.pth.tar
+```
+
+The pretrained model path can be configured through `MODEL.PRETRAIN_FILE` in:
+
+```text
+experiments/tddtrack/tddtrack.yaml
+```
 
 ## Training
 
-Place `DropTrack_k700_800E_alldata.pth.tar` under `pretrained/`.
-`MODEL.PRETRAIN_FILE` in the YAML configuration accepts a filename relative to
-`pretrained/` or an absolute path. The upstream
-[pretraining download](https://pan.baidu.com/s/15GjTLQboXcfJaTD5sLLRDQ?pwd=hmaa)
-is retained as a reference; match the downloaded file to the configured filename.
+To train TDDTrack, run:
 
 ```bash
 bash train.sh
 ```
 
-Equivalent command:
+Alternatively, use the following command for single-GPU training:
 
 ```bash
-python tracking/train.py --script tddtrack --config tddtrack --save_dir ./output --mode single --nproc_per_node 1
+python tracking/train.py \
+    --script tddtrack \
+    --config tddtrack \
+    --save_dir ./output \
+    --mode single \
+    --nproc_per_node 1
 ```
 
-New checkpoints are written under
-`output/checkpoints/train/tddtrack/tddtrack/TDDTrack_epXXXX.pth.tar`.
+The training configuration is available at:
+
+```text
+experiments/tddtrack/tddtrack.yaml
+```
+
+The trained checkpoints will be saved in:
+
+```text
+output/checkpoints/train/tddtrack/tddtrack/
+└── TDDTrack_epXXXX.pth.tar
+```
 
 ## Evaluation
 
-After configuring dataset paths and preparing a checkpoint, for example:
+Before evaluation, configure the dataset paths and prepare the corresponding trained checkpoint.
+
+For example, to evaluate TDDTrack on LasHeR:
 
 ```bash
-python RGBT_workspace/test_rgbt_mgpus.py --script_name tddtrack --yaml_name tddtrack --dataset_name LasHeR --threads 1 --num_gpus 1 --epoch 20 --mode sequential
+python RGBT_workspace/test_rgbt_mgpus.py \
+    --script_name tddtrack \
+    --yaml_name tddtrack \
+    --dataset_name LasHeR \
+    --threads 1 \
+    --num_gpus 1 \
+    --epoch 20 \
+    --mode sequential
 ```
 
-`test.sh` retains the existing multi-dataset evaluation loops with the new
-`tddtrack` identifier. Review its GPU counts and epoch range before running it.
+For multi-dataset evaluation, run:
 
-For existing experiments, evaluation also searches for
-`checkpoints/train/cadtrack/cadtrack/CADTrack_epXXXX.pth.tar` under the configured
-save directory. Parameter names in the model state dictionary are unchanged.
-This naming compatibility does not imply that checkpoints from a different
-architecture contain all parameters required by the current model.
+```bash
+bash test.sh
+```
 
-For training resume, move or copy a compatible existing checkpoint to the new
-training directory and name it `TDDTrack_epXXXX.pth.tar`. The trainer accepts
-the previous `CADTrack` model-type metadata while continuing to check model
-parameters when loading.
+Please adjust the dataset names, GPU settings, checkpoint paths, and evaluation epochs according to your environment.
 
-## Preparing a Git repository
+## Benchmark Results
 
-The `.gitignore` excludes datasets, weights, experiment outputs, TensorBoard
-logs, Python caches, IDE settings, machine-specific local settings, CUDA
-installers, and local dependency source bundles.
+The quantitative results and trained models of TDDTrack will be released after validation.
 
-Use `TDDTrack` as the repository name. The project directory can be renamed to
-`TDDTrack` after closing processes that use its current path; regenerate local
-settings after moving it.
+| Method | LasHeR PR | LasHeR NPR | LasHeR SR | RGBT234 MPR | RGBT234 MSR |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| TDDTrack | - | - | - | - | - |
 
-## Acknowledgments and upstream citation
+## Model Zoo
 
-TDDTrack is developed from [CADTrack](https://github.com/IdolLab/CADTrack).
-The inherited project also acknowledges
-[STTrack](https://github.com/NJU-PCALab/STTrack) and
-[IDEA](https://github.com/924973292/IDEA).
-The upstream MIT license and copyright notice are retained in `LICENSE`.
+| Model | Configuration | Checkpoint |
+| :--- | :---: | :---: |
+| TDDTrack | [Config](experiments/tddtrack/tddtrack.yaml) | Coming soon |
 
-The original CADTrack citation is retained below for attribution. It is not a
-TDDTrack publication citation.
+## Acknowledgments
+
+We sincerely thank the authors of [CADTrack](https://github.com/IdolLab/CADTrack) for making their code publicly available.
+
+TDDTrack reuses the engineering infrastructure of CADTrack, including its training, evaluation, and data processing pipelines. The methodological components of TDDTrack are independently designed and do not incorporate the novel modules proposed in CADTrack.
+
+We also acknowledge the contributions of the following open-source projects:
+
+- [CADTrack](https://github.com/IdolLab/CADTrack)
+- [STTrack](https://github.com/NJU-PCALab/STTrack)
+- [IDEA](https://github.com/924973292/IDEA)
+
+We appreciate their valuable contributions to the visual tracking research community.
+
+## Upstream Citation
+
+Please cite CADTrack when using its original methodology or codebase:
 
 ```bibtex
 @inproceedings{li2026cadtrack,
@@ -181,3 +230,11 @@ TDDTrack publication citation.
   year={2026}
 }
 ```
+
+The above citation is provided for acknowledgment of the upstream codebase and does not represent the TDDTrack publication.
+
+## License
+
+This project retains the upstream MIT license and copyright notices.
+
+Please refer to the [LICENSE](LICENSE) file for more details.
