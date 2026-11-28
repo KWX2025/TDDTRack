@@ -9,7 +9,7 @@ TDDTrack is a target–distractor discrimination framework for RGB-T tracking th
 ## Framework
 
 <p align="center">
-  <img src="assets/framework.png" alt="Overall architecture of TDDTrack" width="100%">
+  <img src="framework.png" alt="Overall architecture of TDDTrack" width="100%">
 </p>
 
 <p align="center"><em>Overall framework of TDDTrack (Fig. 4 in the manuscript).</em></p>
@@ -49,7 +49,7 @@ Performance and computational efficiency on LasHeR, reported on an NVIDIA RTX 40
 ## Qualitative Results
 
 <p align="center">
-  <img src="assets/qualitative.png" alt="Qualitative comparison on challenging LasHeR sequences" width="100%">
+  <img src="qualitative.png" alt="Qualitative comparison on challenging LasHeR sequences" width="100%">
 </p>
 
 <p align="center"><em>Qualitative comparison with STTrack, CKD, BAT, and TBSI on challenging LasHeR sequences (Fig. 8 in the manuscript). Green boxes denote ground truth.</em></p>
